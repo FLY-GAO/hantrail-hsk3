@@ -1,0 +1,27 @@
+{
+  "name": "hsk3-thai-adventure",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "backup": "node scripts/backup.mjs",
+    "cf:build": "wrangler deploy --dry-run --outdir .qa/cloudflare",
+    "cf:check-runtime": "node scripts/check-cloudflare-runtime.mjs",
+    "cf:dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "cf:migrate": "wrangler d1 migrations apply DB --remote --config wrangler.local.jsonc",
+    "cf:deploy": "wrangler deploy --config wrangler.local.jsonc"
+  },
+  "devDependencies": {
+    "@napi-rs/keyring": "1.3.0",
+    "undici": "7.30.1",
+    "wrangler": "4.152.0"
+  },
+  "overrides": {
+    "undici": "7.30.1"
+  }
+}

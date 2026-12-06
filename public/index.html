@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSK3 单词大冒险 · เรียนภาษาจีน</title>
+<meta name="description" content="为泰国学生准备的 HSK3 中文学习网站。泰语释义、听力练习、错题复习和账号进度同步。">
+<meta name="theme-color" content="#ff7a1a">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#homePage">跳到学习内容 / ข้ามไปเนื้อหา</a>
+<div id="app" class="shell">
+  <header class="account-bar"><span>中文学习，每天一点点 · เรียนจีนวันละนิด</span><div class="account-actions"><span id="syncStatus" role="status">正在连接 / กำลังเชื่อมต่อ…</span><button class="btn ghost tiny" id="accountButton">登录 / เข้าสู่ระบบ</button></div></header>
+  <div class="top"><div class="brand"><div class="logo">汉</div><div>HSK3 单词大冒险<div class="tiny muted">เรียนภาษาจีน · 18 课 / บท · 489 词 / คำ</div></div></div><div class="topstats"><div class="pill">🔥 <span id="streak">1</span> 天 / วัน</div><div class="pill">✨ <span id="xp">0</span> XP</div><div class="pill">📚 今日 / วันนี้ <span id="dueTop">0</span></div></div></div>
+  <div class="nav" aria-label="学习导航 / เมนูการเรียน"><button id="navHome" class="active" onclick="showPage('home')">课程地图 <small>บทเรียน</small></button><button id="navReview" onclick="showPage('review')">每日复习 <small>ทบทวน</small> <span id="dueBadge"></span></button><button id="navMistakes" onclick="showPage('mistakes')">错题本 <small>ข้อที่ผิด</small> <span id="mistakeBadge"></span></button><button id="navVocab" onclick="showPage('vocab')">教材词表 <small>คำศัพท์</small></button><button id="navLeaderboard" onclick="showPage('leaderboard')">进度排行榜 <small>อันดับความคืบหน้า</small></button></div>
+  <main id="homePage">
+    <section class="hero"><div><h1 id="heroQuote" lang="zh-CN"><span>每天一点点，</span><wbr><span>中文更进一步。</span></h1><p class="hero-thai" lang="th">เรียนจีนวันละนิด เก่งขึ้นทุกวัน</p><div class="ctaRow"><button class="btn" id="continueButton">开始学习 / เริ่มเรียน →</button><button class="btn alt" onclick="startDailyReview()">今日复习 / ทบทวน</button></div><div class="settings"><label><input id="pinyinMode" type="checkbox" checked onchange="saveSetting()"> 允许拼音提示 / เปิดคำใบ้พินอิน</label><label><input id="autoAudio" type="checkbox" checked onchange="saveSetting()"> 听力题自动播放 / เล่นเสียงอัตโนมัติ</label><label>释义语言 / ภาษาคำแปล <select id="meaningLang" onchange="saveSetting()"><option value="both" selected>英泰双语 / อังกฤษ + ไทย</option><option value="en">英语 / อังกฤษ</option><option value="th">ไทย / 泰语</option></select></label></div></div><div class="heroart" aria-hidden="true">🐼🎒</div></section>
+    <div class="dash"><div class="dashcard"><b id="dueCount">0</b><span>今天到期复习 / ทบทวนวันนี้</span></div><div class="dashcard"><b id="masteredCount">0</b><span>复习间隔 ≥14天 / จำได้นานขึ้น</span></div><div class="dashcard"><b id="mistakeCount">0</b><span>错题词数 / คำที่ตอบผิด</span></div><div class="dashcard"><b id="bossCount">0/18</b><span>挑战通关 / ด่านที่ผ่าน</span></div></div>
+    <div class="sectionHead"><div><h2>课程地图 <small lang="th">บทเรียนของคุณ</small></h2><small>第 1–18 课 · 489 词 · 每词 2–3 种题型 · 自动续学<br>บทที่ 1–18 · 489 คำ · คำละ 2–3 รูปแบบ · เรียนต่อจากจุดเดิมได้</small></div><small>达到 60% 即解锁下一关<br>ตอบถูก 60% เพื่อปลดล็อกด่านถัดไป</small></div>
+    <div id="lessonGrid" class="lessons"></div>
+    <div class="notice" style="margin-top:16px">共 18 课、489 个词项。情境题先读完整语境，再选择答案；答后可看中泰解析。<br>มี 18 บท รวม 489 คำ อ่านบริบทของข้อเติมคำให้ครบก่อนเลือกคำตอบ แล้วอ่านคำอธิบายภาษาจีนและไทยหลังตอบ</div>
+  </main>
+  <main id="leaderboardPage" class="hidden" aria-label="进度排行榜 / อันดับความคืบหน้า"></main>
+  <main id="reviewPage" class="hidden"></main>
+  <main id="mistakesPage" class="hidden"></main><main id="vocabPage" class="hidden"></main>
+  <footer class="footer"><div id="storageNote">游客进度保存在本机；登录后可同步至账号。<br><span lang="th">เข้าสู่ระบบเพื่อบันทึกความคืบหน้าและเรียนต่อบนอุปกรณ์อื่น</span></div><button class="text-button" id="helpButton">使用帮助 / วิธีใช้</button><button class="text-button" id="exportButton">导出学习记录 / ส่งออกข้อมูล</button></footer>
+</div>
+<div id="gamePage" class="gameShell hidden"><div class="gameHead"><button aria-label="退出练习 / ออกจากแบบฝึกหัด" class="xbtn" onclick="quitGame()">✕</button><div class="progress"><i id="bar"></i></div><div class="hearts">❤️ <span id="hearts">3</span></div></div><div id="qcard" class="qcard"></div></div>
+
+<div class="floating-sync" id="gameSync" role="status"></div>
+<dialog id="accountDialog" class="dialog"><button class="dialog-close" aria-label="关闭 / ปิด" id="closeDialog">×</button><div id="dialogContent"></div></dialog>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/data.js" defer></script>
+<script src="/context-bank.js" defer></script>
+<script src="/learning-rules.js" defer></script>
+<script src="/app.js" defer></script>
+<script type="module" src="/account.js"></script>
+</body></html>

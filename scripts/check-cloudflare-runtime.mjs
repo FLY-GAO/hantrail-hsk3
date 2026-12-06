@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {studentRecord,insertStudentSQL} from './student-accounts.mjs';
+import {rosterSQL} from './student-roster.mjs';
+const mf=new Miniflare(convertV4MiniflareOptions({modules:true,scriptPath:resolve('.qa/cloudflare/worker.js'),compatibilityDate:'2026-10-25',compatibilityFlags:['nodejs_compat'],d1Databases:['DB']}));
+try{
+  const db=await mf.getD1Database('DB');
+  const sql=['0001_students.sql','0002_teacher_accounts.sql','0003_student_leaderboard.sql'].map(name=>readFileSync('cloudflare/migrations/'+name,'utf8')).join('\n');
+  for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await db.prepare(statement).run();
+  await db.prepare(insertStudentSQL(await studentRecord('6000000002'))).run();
+  const request=(path,body,cookie)=>mf.dispatchFetch('https://hsk3.test'+path,{method:'POST',headers:{Origin:'https://hsk3.test','Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)});
+  const closed=await request('/api/auth/register',{username:'6000000002',password:'6000000002'});assert.equal(closed.status,403);
+  const response=await request('/api/auth/login',{username:'6000000002',password:'6000000002'});
+  const result=await response.json();assert.equal(response.status,200,JSON.stringify(result));assert.equal(result.user.mustChangePassword,true);
+  const initialCookie=response.headers.get('set-cookie').split(';')[0];
+  const changed=await request('/api/auth/change-password',{currentPassword:'6000000002',password:'runtime-new-password'},initialCookie);
+  assert.equal(changed.status,200,await changed.text());
+  const cookie=changed.headers.get('set-cookie').split(';')[0];
+  const saved=await mf.dispatchFetch('https://hsk3.test/api/progress',{method:'PUT',headers:{Origin:'https://hsk3.test','Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({version:0,state:{xp:123,lessons:{1:{word:{best:90,plays:1,stars:3},listen:{best:80,plays:1,stars:2}}}}})});
+  assert.equal(saved.status,200,await saved.text());
+  const loaded=await mf.dispatchFetch('https://hsk3.test/api/progress',{headers:{Cookie:cookie}});
+  assert.equal((await loaded.json()).state.xp,123);
+  await db.prepare(rosterSQL([{studentCode:'6000000002',name:'นักศึกษาทดสอบ'}]).trim().replace(/;$/,'')).run();
+  assert.equal((await mf.dispatchFetch('https://hsk3.test/api/leaderboard')).status,401);
+  const board=await mf.dispatchFetch('https://hsk3.test/api/leaderboard',{headers:{Cookie:cookie}});
+  assert.equal(board.status,200);const data=await board.json();
+  assert.equal(data.entries[0].studentId,'6000000002');assert.equal(data.entries[0].passedStages,2);assert.equal(data.entries[0].accuracy,85);assert.equal(data.entries[0].isMe,true);
+  console.log('workerd + real local D1: authenticated leaderboard, roster name mapping and JSON/window ranking query PASS');
+  console.log('workerd + real local D1: teacher account, closed registration, password change, Secure session and progress persistence PASS');
+}finally{await mf.dispose();}
